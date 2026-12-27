@@ -1,7 +1,7 @@
 {
-    "name": "Sajian Baginda",
-    "short_name": "Sajian Baginda",
-    "description": "Sistem POS & pengurusan Sajian Baginda",
+    "name": "Nasi Berlauk Malam Subang",
+    "short_name": "Berlauk Malam",
+    "description": "Duit masuk dan akaun harian Nasi Berlauk Malam Subang",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",

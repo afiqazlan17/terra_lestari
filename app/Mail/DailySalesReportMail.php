@@ -23,7 +23,7 @@ class DailySalesReportMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Ringkasan Jualan {$this->project->name} ({$this->date->translatedFormat('d M Y')})",
+            subject: 'Ringkasan Jualan '.config('shop.name').' ('.$this->date->translatedFormat('d M Y').')',
         );
     }
 

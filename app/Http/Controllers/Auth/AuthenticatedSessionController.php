@@ -28,9 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $home = $request->user()->canManageOperations()
-            ? route('dashboard', absolute: false)
-            : route('pos.index', absolute: false);
+        $home = route('dashboard', absolute: false);
 
         // Deliberately not using redirect()->intended() here: a stale
         // "intended URL" left over from an earlier unauthenticated visit to

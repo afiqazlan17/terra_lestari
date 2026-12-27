@@ -78,69 +78,31 @@
                 <p id="passkey-register-error" class="text-sm text-red-600 mt-2" x-cloak></p>
             </div>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Lebar Kertas Resit</h3>
-                <form method="POST" action="{{ route('settings.paper-width') }}" class="flex items-center gap-3">
-                    @csrf
-                    <select name="receipt_paper_width" class="rounded-md border-gray-300 shadow-sm text-sm" onchange="this.form.submit()">
-                        <option value="58mm" @selected($project->receipt_paper_width === '58mm')>58mm</option>
-                        <option value="80mm" @selected($project->receipt_paper_width === '80mm')>80mm</option>
-                    </select>
-                    <noscript><x-primary-button type="submit">{{ __('Save') }}</x-primary-button></noscript>
-                </form>
-                <p class="text-xs text-gray-400 mt-2">Pilih ikut lebar kertas thermal printer resit yang digunakan.</p>
-            </div>
-
-            <div class="bg-white shadow-sm sm:rounded-lg p-6" x-data="printerSettings()" x-init="init()">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">Printer Resit (Bluetooth)</h3>
-                <p class="text-xs text-gray-400 mb-4">Sambungan di sini untuk uji printer sahaja (Test Print, Buka Laci) &mdash; ia tak dibawa bila tukar ke page lain. Untuk operasi jualan harian, sambung terus di page <strong>POS</strong> (butang "Sambung Printer" sebelum Checkout).</p>
-
-                <template x-if="! supported">
-                    <p class="text-sm text-red-600">Bluetooth printing tidak disokong oleh browser ini.</p>
-                </template>
-
-                <template x-if="supported">
-                    <div>
-                        <p class="text-sm mb-3">
-                            <span x-show="connected" class="text-green-700 font-medium">Disambung: <span x-text="printerName"></span></span>
-                            <span x-show="! connected" class="text-gray-500">Tiada printer disambung.</span>
-                        </p>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @click="connect()" :disabled="busy"
-                                class="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-                                <span x-text="connected ? 'Sambung Semula / Tukar Printer' : 'Sambung Printer'"></span>
-                            </button>
-                            <button type="button" x-show="connected" @click="testPrint()" :disabled="busy"
-                                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50">
-                                Test Print
-                            </button>
-                            <button type="button" x-show="connected" @click="testOpenDrawer(0)" :disabled="busy"
-                                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50">
-                                Buka Laci (Pin 2)
-                            </button>
-                            <button type="button" x-show="connected" @click="testOpenDrawer(1)" :disabled="busy"
-                                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50">
-                                Buka Laci (Pin 5)
-                            </button>
-                            <button type="button" x-show="connected" @click="testOpenDrawerAlt()" :disabled="busy"
-                                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50">
-                                Buka Laci (Mod 2)
-                            </button>
-                            <button type="button" x-show="connected" @click="testOpenDrawerLong()" :disabled="busy"
-                                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50">
-                                Buka Laci (Pulse Panjang)
-                            </button>
-                            <button type="button" x-show="connected" @click="disconnect()"
-                                class="text-sm text-red-500 hover:underline px-2 py-2">
-                                Putuskan Sambungan
-                            </button>
+            @if ($user->hasFullAccess())
+                <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Tetapan Kedai</h3>
+                    <form method="POST" action="{{ route('settings.shop') }}" class="space-y-4">
+                        @csrf
+                        <div>
+                            <x-input-label for="opening_float" value="Duit mula dalam laci (RM)" />
+                            <x-text-input id="opening_float" name="opening_float" type="number" step="0.01" min="0" required class="mt-1 block w-40"
+                                :value="old('opening_float', $project->opening_float)" />
+                            <p class="text-xs text-gray-500 mt-1">Ditolak secara automatik bila kira jualan tunai.</p>
+                            <x-input-error :messages="$errors->get('opening_float')" class="mt-1" />
                         </div>
-
-                        <p class="text-xs mt-3" :class="statusIsError ? 'text-red-600' : 'text-gray-400'" x-text="status"></p>
-                    </div>
-                </template>
-            </div>
+                        <div>
+                            <x-input-label for="day_starts_at" value="Hari niaga baru bermula pukul" />
+                            <select id="day_starts_at" name="day_starts_at" class="mt-1 rounded-md border-gray-300 shadow-sm">
+                                @foreach (range(0, 23) as $hour)
+                                    <option value="{{ $hour }}" @selected((int) old('day_starts_at', $project->day_starts_at) === $hour)>{{ \Illuminate\Support\Carbon::createFromTime($hour)->format('g:i A') }}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Sebelum waktu ni, jualan masih dikira malam semalam. Pilih waktu selepas tutup dan sebelum buka.</p>
+                        </div>
+                        <x-primary-button type="submit">Simpan</x-primary-button>
+                    </form>
+                </div>
+            @endif
 
             @if ($user->isSuperuser())
                 <div class="bg-white shadow-sm sm:rounded-lg p-6 border border-red-200" x-data="{ open: false, selected: [] }">
@@ -162,8 +124,15 @@
                         <div class="space-y-2 mb-4">
                             <label class="flex items-center justify-between gap-3 border border-gray-200 rounded-md px-3 py-2 text-sm">
                                 <span class="flex items-center gap-2">
+                                    <input type="checkbox" name="categories[]" value="daily_sales" x-model="selected" class="rounded border-gray-300">
+                                    Duit masuk harian
+                                </span>
+                                <span class="text-gray-400">{{ number_format($counts['daily_sales']) }} rekod</span>
+                            </label>
+                            <label class="flex items-center justify-between gap-3 border border-gray-200 rounded-md px-3 py-2 text-sm">
+                                <span class="flex items-center gap-2">
                                     <input type="checkbox" name="categories[]" value="orders" x-model="selected" class="rounded border-gray-300">
-                                    Jualan (Order POS)
+                                    Arkib order POS lama
                                 </span>
                                 <span class="text-gray-400">{{ number_format($counts['orders']) }} rekod</span>
                             </label>
@@ -191,7 +160,7 @@
                             <label class="flex items-center justify-between gap-3 border border-gray-200 rounded-md px-3 py-2 text-sm">
                                 <span class="flex items-center gap-2">
                                     <input type="checkbox" name="categories[]" value="daily_sessions" x-model="selected" class="rounded border-gray-300">
-                                    Sesi Harian (Buka/Tutup Hari)
+                                    Arkib Tutup Hari lama
                                 </span>
                                 <span class="text-gray-400">{{ number_format($counts['daily_sessions']) }} rekod</span>
                             </label>
@@ -219,123 +188,6 @@
     </div>
 
     <script>
-        function printerSettings() {
-            return {
-                supported: false,
-                connected: false,
-                printerName: '',
-                busy: false,
-                status: '',
-                statusIsError: false,
-
-                async init() {
-                    this.supported = window.SBPrinter ? window.SBPrinter.isSupported() : false;
-                    if (! this.supported) {
-                        return;
-                    }
-
-                    await new Promise((resolve) => setTimeout(resolve, 300));
-                    this.refreshState();
-                },
-
-                refreshState() {
-                    this.connected = window.SBPrinter.isConnected();
-                    const saved = window.SBPrinter.getSavedConfig();
-                    this.printerName = (window.SBPrinter.device && window.SBPrinter.device.name) || (saved && saved.deviceName) || '';
-                },
-
-                async connect() {
-                    this.busy = true;
-                    this.status = '';
-                    try {
-                        const result = await window.SBPrinter.connect();
-                        this.printerName = result.name;
-                        this.connected = true;
-                        this.status = 'Berjaya disambung.';
-                        this.statusIsError = false;
-                    } catch (e) {
-                        this.status = 'Gagal sambung: ' + e.message;
-                        this.statusIsError = true;
-                    }
-                    this.busy = false;
-                },
-
-                async testPrint() {
-                    this.busy = true;
-                    this.status = '';
-                    try {
-                        const bytes = await window.buildReceiptEscPos({
-                            orderNumber: 'TEST',
-                            dateStr: new Date().toLocaleString('ms-MY'),
-                            typeLabel: 'Test Print',
-                            items: [{ name: 'Item Ujian', qty: 1, price: '1.00', lineTotal: '1.00' }],
-                            subtotal: '1.00',
-                            discount: 0,
-                            total: '1.00',
-                            paymentLabel: 'Test',
-                        }, {{ $project->receipt_paper_width === '58mm' ? 'true' : 'false' }});
-                        await window.SBPrinter.write(bytes);
-                        this.status = 'Test print dihantar.';
-                        this.statusIsError = false;
-                    } catch (e) {
-                        this.status = 'Gagal print: ' + e.message;
-                        this.statusIsError = true;
-                    }
-                    this.busy = false;
-                },
-
-                async testOpenDrawer(pin) {
-                    this.busy = true;
-                    this.status = '';
-                    try {
-                        await window.SBPrinter.write(window.buildOpenDrawerCommand(pin));
-                        this.status = 'Arahan buka laci dihantar (Pin ' + (pin === 0 ? '2' : '5') + ').';
-                        this.statusIsError = false;
-                    } catch (e) {
-                        this.status = 'Gagal buka laci: ' + e.message;
-                        this.statusIsError = true;
-                    }
-                    this.busy = false;
-                },
-
-                async testOpenDrawerAlt() {
-                    this.busy = true;
-                    this.status = '';
-                    try {
-                        await window.SBPrinter.write(window.buildOpenDrawerCommandAlt());
-                        this.status = 'Arahan buka laci dihantar (Mod 2).';
-                        this.statusIsError = false;
-                    } catch (e) {
-                        this.status = 'Gagal buka laci: ' + e.message;
-                        this.statusIsError = true;
-                    }
-                    this.busy = false;
-                },
-
-                async testOpenDrawerLong() {
-                    this.busy = true;
-                    this.status = '';
-                    try {
-                        await window.SBPrinter.write(window.buildOpenDrawerCommand(0, 200, 200));
-                        this.status = 'Arahan buka laci dihantar (pulse panjang).';
-                        this.statusIsError = false;
-                    } catch (e) {
-                        this.status = 'Gagal buka laci: ' + e.message;
-                        this.statusIsError = true;
-                    }
-                    this.busy = false;
-                },
-
-                disconnect() {
-                    window.SBPrinter.disconnect();
-                    this.connected = false;
-                    this.printerName = '';
-                    this.status = 'Sambungan diputuskan.';
-                    this.statusIsError = false;
-                },
-            };
-        }
-
         document.getElementById('passkey-register-button')?.addEventListener('click', async (event) => {
             const button = event.currentTarget;
             const errorEl = document.getElementById('passkey-register-error');

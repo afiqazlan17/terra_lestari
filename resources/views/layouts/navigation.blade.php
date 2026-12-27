@@ -5,44 +5,30 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ Auth::user()->canManageOperations() ? route('dashboard') : route('pos.index') }}">
-                        <img src="{{ asset('images/logo.png') }}" alt="Sajian Baginda" style="height: 40px; width: auto; mix-blend-mode: multiply;">
-                    </a>
+                    <a href="{{ route('dashboard') }}" class="text-lg font-bold text-brand">{{ config('shop.short_name') }}</a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 lg:-my-px lg:ms-10 lg:flex">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('daily-sales.edit')">Duit Masuk</x-nav-link>
                     @if (Auth::user()->canManageOperations())
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.index') || request()->routeIs('finance.cashbook')">
-                            {{ __('Akaun') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('finance.sales')" :active="request()->routeIs('finance.sales')">
-                            {{ __('Jualan') }}
-                        </x-nav-link>
+                        <x-nav-link :href="route('daily-sales.report')" :active="request()->routeIs('daily-sales.report') || request()->routeIs('daily-session.*') || request()->routeIs('finance.sales')">Laporan</x-nav-link>
                         <x-nav-dropdown :active="request()->routeIs('purchases.*') || request()->routeIs('nbk.*')">
-                            {{ __('Belian') }}
+                            Belian
                             <x-slot name="content">
-                                <x-dropdown-link :href="route('purchases.index')">{{ __('Senarai Belian') }}</x-dropdown-link>
-                                <x-dropdown-link :href="route('nbk.index')">{{ __('NBK') }}</x-dropdown-link>
+                                <x-dropdown-link :href="route('purchases.index')">Senarai Belian</x-dropdown-link>
+                                <x-dropdown-link :href="route('nbk.index')">NBK</x-dropdown-link>
                             </x-slot>
                         </x-nav-dropdown>
                         <x-nav-dropdown :active="request()->routeIs('expenses.*')">
-                            {{ __('Perbelanjaan') }}
+                            Perbelanjaan
                             <x-slot name="content">
-                                <x-dropdown-link :href="route('expenses.index')">{{ __('Senarai Perbelanjaan') }}</x-dropdown-link>
-                                <x-dropdown-link :href="route('expenses.gaji')">{{ __('Gaji') }}</x-dropdown-link>
+                                <x-dropdown-link :href="route('expenses.index')">Senarai Perbelanjaan</x-dropdown-link>
+                                <x-dropdown-link :href="route('expenses.gaji')">Gaji</x-dropdown-link>
                             </x-slot>
                         </x-nav-dropdown>
-                        <x-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
-                            {{ __('Menu') }}
-                        </x-nav-link>
+                        <x-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.index') || request()->routeIs('finance.cashbook')">Akaun</x-nav-link>
                     @endif
-                    <x-nav-link :href="route('pos.index')" :active="request()->routeIs('pos.*') || request()->routeIs('orders.*')">
-                        {{ __('POS') }}
-                    </x-nav-link>
                 </div>
             </div>
 
@@ -103,35 +89,15 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('daily-sales.edit')">Duit Masuk</x-responsive-nav-link>
             @if (Auth::user()->canManageOperations())
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                    {{ __('Dashboard') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.index') || request()->routeIs('finance.cashbook')">
-                    {{ __('Akaun') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('finance.sales')" :active="request()->routeIs('finance.sales')">
-                    {{ __('Jualan') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.*')">
-                    {{ __('Belian') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('nbk.index')" :active="request()->routeIs('nbk.*')" class="!ps-8 text-sm">
-                    {{ __('↳ NBK') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('expenses.index')" :active="request()->routeIs('expenses.*')">
-                    {{ __('Perbelanjaan') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('expenses.gaji')" :active="request()->routeIs('expenses.gaji')" class="!ps-8 text-sm">
-                    {{ __('↳ Gaji') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
-                    {{ __('Menu') }}
-                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('daily-sales.report')" :active="request()->routeIs('daily-sales.report') || request()->routeIs('daily-session.*') || request()->routeIs('finance.sales')">Laporan</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.*')">Belian</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('nbk.index')" :active="request()->routeIs('nbk.*')" class="!ps-8 text-sm">NBK</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('expenses.index')" :active="request()->routeIs('expenses.*') && ! request()->routeIs('expenses.gaji')">Perbelanjaan</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('expenses.gaji')" :active="request()->routeIs('expenses.gaji')" class="!ps-8 text-sm">Gaji</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.index') || request()->routeIs('finance.cashbook')">Akaun</x-responsive-nav-link>
             @endif
-            <x-responsive-nav-link :href="route('pos.index')" :active="request()->routeIs('pos.*') || request()->routeIs('orders.*')">
-                {{ __('POS') }}
-            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->

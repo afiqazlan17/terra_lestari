@@ -2,28 +2,14 @@
 
 import Alpine from 'alpinejs';
 import { Passkeys } from '@laravel/passkeys';
-import './bluetooth-printer';
 
 window.Alpine = Alpine;
 window.Passkeys = Passkeys;
-
-document.addEventListener('alpine:init', () => {
-    Alpine.store('connectivity', {
-        online: navigator.onLine,
-    });
-
-    window.addEventListener('online', () => { Alpine.store('connectivity').online = true; });
-    window.addEventListener('offline', () => { Alpine.store('connectivity').online = false; });
-});
 
 Alpine.start();
 
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
-
-if (window.SBPrinter) {
-    window.SBPrinter.ready = window.SBPrinter.reconnectIfKnown();
 }
 
 // Bank-style money entry: the field always shows a fully-formatted "0.00"

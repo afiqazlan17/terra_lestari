@@ -115,7 +115,7 @@
 
     <div class="page">
         <header class="doc">
-            <div class="brand">{{ $project->name }}<small>Laporan Prestasi Perniagaan</small></div>
+            <div class="brand">{{ config('shop.name') }}<small>Laporan Prestasi Perniagaan</small></div>
             <div class="doc-title">
                 <strong>{{ $from->translatedFormat('d F Y') }} &ndash; {{ $to->translatedFormat('d F Y') }}</strong>
                 {{ $calendarDays }} hari &middot; {{ $operatingDays }} hari beroperasi
@@ -401,7 +401,7 @@
 
         <footer class="doc">
             <span>Dijana {{ now()->translatedFormat('d F Y, H:i') }}</span>
-            <span>Sajian Baginda &middot; sistem POS</span>
+            <span>{{ config('shop.name') }}</span>
         </footer>
     </div>
 </body>

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CapitalInjection;
+use App\Models\DailySale;
 use App\Models\DailySession;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Project;
 use App\Models\Purchase;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +24,7 @@ class SettingsController extends Controller
             $project = $request->user()->currentProject();
 
             $counts = [
+                'daily_sales' => DailySale::where('project_id', $project->id)->count(),
                 'orders' => Order::where('project_id', $project->id)->count(),
                 'belian' => Purchase::where('project_id', $project->id)->where('category', Purchase::CATEGORY_BAHAN_MENTAH)->count(),
                 'perbelanjaan' => Purchase::where('project_id', $project->id)->where('category', '!=', Purchase::CATEGORY_BAHAN_MENTAH)->count(),
@@ -64,15 +65,18 @@ class SettingsController extends Controller
         return back()->with('success', 'PIN dikemaskini. Boleh guna untuk log masuk pantas lain kali.');
     }
 
-    public function updatePaperWidth(Request $request): RedirectResponse
+    public function updateShop(Request $request): RedirectResponse
     {
+        abort_unless($request->user()->hasFullAccess(), 403);
+
         $validated = $request->validate([
-            'receipt_paper_width' => ['required', Rule::in([Project::PAPER_WIDTH_58MM, Project::PAPER_WIDTH_80MM])],
+            'opening_float' => ['required', 'numeric', 'min:0', 'max:99999'],
+            'day_starts_at' => ['required', 'integer', 'between:0,23'],
         ]);
 
-        $request->user()->currentProject()->update(['receipt_paper_width' => $validated['receipt_paper_width']]);
+        $request->user()->currentProject()->update($validated);
 
-        return back()->with('success', 'Lebar kertas resit dikemaskini.');
+        return back()->with('success', 'Tetapan kedai dikemas kini.');
     }
 
     public function resetData(Request $request): RedirectResponse
@@ -82,7 +86,7 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'confirm' => ['required', 'in:RESET'],
             'categories' => ['required', 'array', 'min:1'],
-            'categories.*' => ['in:orders,belian,perbelanjaan,capital_injections,daily_sessions'],
+            'categories.*' => ['in:daily_sales,orders,belian,perbelanjaan,capital_injections,daily_sessions'],
         ]);
 
         $project = $request->user()->currentProject();
@@ -90,10 +94,15 @@ class SettingsController extends Controller
         $labels = [];
 
         DB::transaction(function () use ($project, $selected, &$labels) {
+            if (in_array('daily_sales', $selected, true)) {
+                DailySale::where('project_id', $project->id)->delete();
+                $labels[] = 'Duit masuk harian';
+            }
+
             if (in_array('orders', $selected, true)) {
                 OrderItem::whereIn('order_id', Order::where('project_id', $project->id)->pluck('id'))->delete();
                 Order::where('project_id', $project->id)->delete();
-                $labels[] = 'Jualan';
+                $labels[] = 'Arkib order POS';
             }
 
             if (in_array('belian', $selected, true)) {
@@ -113,7 +122,7 @@ class SettingsController extends Controller
 
             if (in_array('daily_sessions', $selected, true)) {
                 DailySession::where('project_id', $project->id)->delete();
-                $labels[] = 'Sesi Harian';
+                $labels[] = 'Arkib Tutup Hari';
             }
         });
 

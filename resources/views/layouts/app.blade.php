@@ -13,7 +13,7 @@
             document.addEventListener('gesturechange', (e) => e.preventDefault());
         </script>
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('shop.name') }}</title>
 
         @include('partials.pwa-head')
 

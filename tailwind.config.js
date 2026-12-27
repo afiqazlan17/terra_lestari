@@ -11,6 +11,9 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: { DEFAULT: '#79261b', dark: '#5f1d14' },
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

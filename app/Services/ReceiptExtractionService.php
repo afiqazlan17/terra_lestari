@@ -23,7 +23,7 @@ class ReceiptExtractionService
 
     private const PROMPT = <<<'TEXT'
         This is a photo or scan of a Malaysian business receipt or invoice (amounts in RM/MYR),
-        for a small restaurant (Sajian Baginda). Extract these fields as best you can, even if
+        for a small restaurant (Nasi Berlauk Malam Subang, formerly Sajian Baginda). Extract these fields as best you can, even if
         the image is imperfect - this only pre-fills a form that a human will review and
         correct before saving, so a best-effort guess is more useful than leaving a field empty.
 

@@ -6,6 +6,7 @@ use App\Models\CapitalInjection;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Purchase;
+use App\Services\SalesLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -26,15 +27,12 @@ class FinanceController extends Controller
         return [$from, $to];
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, SalesLedger $ledger): View
     {
         $project = $request->user()->currentProject();
         [$from, $to] = $this->resolveRange($request);
 
-        $revenue = Order::where('project_id', $project->id)
-            ->where('status', Order::STATUS_COMPLETED)
-            ->whereBetween('created_at', [$from, $to])
-            ->sum('total');
+        $revenue = $ledger->total($project, $from, $to);
 
         $purchasesByCategory = Purchase::where('project_id', $project->id)
             ->whereNull('voided_at')
@@ -146,10 +144,18 @@ class FinanceController extends Controller
 
     private function buildCashbookEntries($project, Carbon $from, Carbon $to): array
     {
-        $sales = Order::where('project_id', $project->id)
-            ->where('status', Order::STATUS_COMPLETED)
-            ->whereBetween('created_at', [$from, $to])
-            ->get()
+        $ledger = app(SalesLedger::class);
+
+        $dailySales = $ledger->dailySales($project, $from, $to)
+            ->filter(fn ($sale) => $sale->total() > 0)
+            ->map(fn ($sale) => [
+                'date' => $sale->business_date,
+                'type' => 'masuk',
+                'description' => sprintf('Jualan harian (tunai RM %s, QR RM %s)', number_format((float) $sale->cash_sales, 2), number_format((float) $sale->qr_sales, 2)),
+                'amount' => $sale->total(),
+            ]);
+
+        $sales = $ledger->archivedOrders($project, $from, $to)
             ->map(fn ($order) => [
                 'date' => $order->created_at,
                 'type' => 'masuk',
@@ -178,13 +184,13 @@ class FinanceController extends Controller
                 'amount' => (float) $purchase->amount,
             ]);
 
-        $entries = $sales->concat($capital)->concat($expenses)
+        $entries = $sales->toBase()->concat($dailySales)->concat($capital)->concat($expenses)
             ->sortByDesc('date')
             ->values();
 
         return [
             'entries' => $entries,
-            'totalMasuk' => $sales->sum('amount') + $capital->sum('amount'),
+            'totalMasuk' => $sales->sum('amount') + $dailySales->sum('amount') + $capital->sum('amount'),
             'totalKeluar' => $expenses->sum('amount'),
         ];
     }

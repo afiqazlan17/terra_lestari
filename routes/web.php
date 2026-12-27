@@ -2,28 +2,24 @@
 
 use App\Http\Controllers\BulkReceiptController;
 use App\Http\Controllers\CapitalInjectionController;
+use App\Http\Controllers\DailySaleController;
 use App\Http\Controllers\DailySessionController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\GoogleDriveAuthController;
 use App\Http\Controllers\NbkOrderController;
 use App\Http\Controllers\NbkProductController;
-use App\Http\Controllers\OrderReceiptController;
-use App\Http\Controllers\PosController;
-use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReceiptExtractionController;
 use App\Http\Controllers\PerformanceReportController;
-use App\Http\Controllers\SalesAdjustmentController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return auth()->check()
-        ? redirect(auth()->user()->canManageOperations() ? route('dashboard') : route('pos.index'))
+        ? redirect()->route('dashboard')
         : redirect()->route('login');
 });
 
@@ -37,30 +33,24 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/locale', [SettingsController::class, 'updateLocale'])->name('settings.locale');
     Route::post('/settings/pin', [SettingsController::class, 'updatePin'])->name('settings.pin');
-    Route::post('/settings/paper-width', [SettingsController::class, 'updatePaperWidth'])->name('settings.paper-width');
+    Route::post('/settings/shop', [SettingsController::class, 'updateShop'])->name('settings.shop');
     Route::post('/settings/reset-data', [SettingsController::class, 'resetData'])->name('settings.reset-data');
 
-    // Daily session (all roles can open/close the shop)
-    Route::post('/daily-session/open', [DailySessionController::class, 'open'])->name('daily-session.open');
-    Route::post('/daily-session/{dailySession}/close', [DailySessionController::class, 'close'])->name('daily-session.close');
-    Route::get('/daily-session/{dailySession}/report', [DailySessionController::class, 'report'])->name('daily-session.report');
-    Route::get('/daily-session/{dailySession}/edit', [DailySessionController::class, 'edit'])->name('daily-session.edit');
-    Route::patch('/daily-session/{dailySession}', [DailySessionController::class, 'update'])->name('daily-session.update');
-    Route::get('/daily-session-reports', [DailySessionController::class, 'reportsIndex'])->name('daily-session.reports.index');
-    Route::get('/daily-session/backfill', [DailySessionController::class, 'backfillForm'])->name('daily-session.backfill');
-    Route::post('/daily-session/backfill', [DailySessionController::class, 'backfillStore'])->name('daily-session.backfill.store');
+    // Daily takings: one running total per trading day (all roles)
+    Route::get('/dashboard', [DailySaleController::class, 'home'])->name('dashboard');
+    Route::get('/duit-masuk/{date}', [DailySaleController::class, 'edit'])->name('daily-sales.edit');
+    Route::put('/duit-masuk/{date}', [DailySaleController::class, 'update'])->name('daily-sales.update');
+    Route::post('/duit-masuk/{date}/cuti', [DailySaleController::class, 'holiday'])->name('daily-sales.holiday');
 
-    // POS (owner + manager + cashier)
-    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
-    Route::post('/pos', [PosController::class, 'store'])->name('pos.store');
-    Route::get('/pos/ping', [PosController::class, 'ping'])->name('pos.ping');
-    Route::get('/pos/tally-check', [PosController::class, 'tallyCheck'])->name('pos.tally-check');
-    Route::get('/orders/{order}/receipt', [OrderReceiptController::class, 'show'])->name('orders.receipt');
-    Route::post('/orders/{order}/void', [PosController::class, 'void'])->name('orders.void');
-
-    // Dashboard, purchases, menu (owner + manager)
+    // Reports, purchases, accounts (owner + manager)
     Route::middleware('operations')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/laporan', [DailySaleController::class, 'report'])->name('daily-sales.report');
+
+        // Archive of the retired POS (read-only, apart from superuser corrections)
+        Route::get('/daily-session-reports', [DailySessionController::class, 'reportsIndex'])->name('daily-session.reports.index');
+        Route::get('/daily-session/{dailySession}/report', [DailySessionController::class, 'report'])->name('daily-session.report');
+        Route::get('/daily-session/{dailySession}/edit', [DailySessionController::class, 'edit'])->name('daily-session.edit');
+        Route::patch('/daily-session/{dailySession}', [DailySessionController::class, 'update'])->name('daily-session.update');
 
         // Receipt photo -> auto-extract date/amount/supplier (Belian & Perbelanjaan)
         Route::post('/receipts/extract', [ReceiptExtractionController::class, 'extract'])->name('receipts.extract');
@@ -90,16 +80,6 @@ Route::middleware(['auth', 'password.change'])->group(function () {
         Route::get('/finance/cashbook', [FinanceController::class, 'cashbook'])->name('finance.cashbook');
         Route::get('/finance/cashbook/export', [FinanceController::class, 'exportCashbook'])->name('finance.cashbook.export');
         Route::get('/finance/laporan', [PerformanceReportController::class, 'show'])->name('reports.performance');
-
-        Route::get('/jualan/pelarasan', [SalesAdjustmentController::class, 'create'])->name('sales-adjustments.create');
-        Route::post('/jualan/pelarasan', [SalesAdjustmentController::class, 'store'])->name('sales-adjustments.store');
-
-        // Menu / products
-        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-        Route::post('/products/categories', [ProductController::class, 'storeCategory'])->name('products.categories.store');
-        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-        Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
-        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
         // NBK vendor order calculator + memo
         Route::get('/nbk', [NbkOrderController::class, 'landing'])->name('nbk.index');

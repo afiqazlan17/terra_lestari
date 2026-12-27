@@ -8,7 +8,6 @@ use App\Models\NbkProduct;
 use App\Models\Project;
 use App\Models\Purchase;
 use App\Rules\ValidReceiptFile;
-use App\Services\NbkBakiService;
 use App\Services\NbkInvoiceExtractionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,13 +21,9 @@ class NbkOrderController extends Controller
 {
     use StoresReceipts;
 
-    public function landing(Request $request, NbkBakiService $bakiService): View
+    public function landing(): View
     {
-        $project = $request->user()->currentProject();
-
-        return view('nbk.index', [
-            'baki' => $project ? $bakiService->compute($project, Carbon::today()) : null,
-        ]);
+        return view('nbk.index');
     }
 
     public function index(Request $request): View

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Services\SalesLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -24,7 +25,7 @@ class PerformanceReportController extends Controller
 {
     private const ADJUSTMENT_PREFIX = 'Pelarasan Jualan';
 
-    public function show(Request $request): View
+    public function show(Request $request, SalesLedger $ledger): View
     {
         $project = $request->user()->currentProject();
 
@@ -36,10 +37,9 @@ class PerformanceReportController extends Controller
             [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
         }
 
-        $orders = Order::where('project_id', $project->id)
-            ->where('status', Order::STATUS_COMPLETED)
-            ->whereBetween('created_at', [$from, $to])
-            ->get(['id', 'created_at', 'payment_method', 'order_type', 'total']);
+        // Item, hour and order-type breakdowns only exist for archived POS days.
+        $orders = $ledger->archivedOrders($project, $from, $to);
+        $ledgerDays = $ledger->byDay($project, $from, $to);
 
         $items = OrderItem::whereIn('order_id', $orders->pluck('id'))
             ->get(['order_id', 'product_id', 'product_name', 'qty', 'subtotal']);
@@ -48,11 +48,11 @@ class PerformanceReportController extends Controller
             ->pluck('order_id')->unique()->flip();
         $menuItems = $items->reject(fn ($i) => str_starts_with($i->product_name, self::ADJUSTMENT_PREFIX));
 
-        $totalSales = (float) $orders->sum('total');
+        $totalSales = (float) $ledgerDays->sum('total');
         $adjustmentSales = (float) $orders->filter(fn ($o) => $adjustmentOrderIds->has($o->id))->sum('total');
         $posOrders = $orders->reject(fn ($o) => $adjustmentOrderIds->has($o->id));
 
-        $dailySales = $orders->groupBy(fn ($o) => $o->created_at->toDateString())->map(fn ($g) => (float) $g->sum('total'));
+        $dailySales = $ledgerDays->map(fn ($day) => $day['total']);
         $operatingDays = $dailySales->filter(fn ($v) => $v > 0)->count();
         $calendarDays = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
 
@@ -92,7 +92,7 @@ class PerformanceReportController extends Controller
             'foodCostPct' => $totalSales > 0 ? $foodCost / $totalSales * 100 : null,
             'menuMargin' => $this->menuMargin($menuItems),
 
-            'byPayment' => $this->shareBy($orders, 'payment_method', Order::PAYMENT_METHODS),
+            'byPayment' => $this->paymentShare($ledgerDays),
             'byOrderType' => $this->shareBy($posOrders, 'order_type', Order::TYPES),
             'bySource' => $this->salesBySource($project->id, $menuItems),
 
@@ -143,6 +143,17 @@ class PerformanceReportController extends Controller
             'pct' => $revenue > 0 ? ($revenue - $cost) / $revenue * 100 : 0,
             'coverage' => $menuItems->sum('subtotal') > 0 ? $revenue / (float) $menuItems->sum('subtotal') * 100 : 0,
         ];
+    }
+
+    private function paymentShare(Collection $ledgerDays): Collection
+    {
+        $total = (float) $ledgerDays->sum('total');
+
+        return collect(Order::PAYMENT_METHODS)
+            ->map(fn ($label, $method) => ['label' => $label, 'amount' => (float) $ledgerDays->sum($method)])
+            ->filter(fn ($row) => $row['amount'] > 0)
+            ->map(fn ($row) => $row + ['pct' => $total > 0 ? $row['amount'] / $total * 100 : 0])
+            ->sortByDesc('amount')->values();
     }
 
     private function shareBy(Collection $orders, string $field, array $labels): Collection

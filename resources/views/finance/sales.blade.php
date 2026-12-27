@@ -1,12 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Jualan') }}</h2>
-            @if (auth()->user()->isSuperuser())
-                <a href="{{ route('sales-adjustments.create') }}" class="border border-gray-300 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg">
-                    Pelarasan Jualan
-                </a>
-            @endif
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Arkib: Jualan POS (sistem lama)</h2>
         </div>
     </x-slot>
 
@@ -149,7 +144,6 @@
                                     <th class="px-6 py-2">Item</th>
                                     <th class="px-6 py-2 whitespace-nowrap">Bayaran</th>
                                     <th class="px-6 py-2 text-right whitespace-nowrap">Jumlah</th>
-                                    <th class="px-6 py-2 text-right whitespace-nowrap no-print">Resit</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -166,9 +160,6 @@
                                         </td>
                                         <td class="px-6 py-3 text-gray-600 whitespace-nowrap">{{ $order->paymentMethodLabel() }}</td>
                                         <td class="px-6 py-3 text-right font-medium text-gray-900 whitespace-nowrap">RM {{ number_format($order->total, 2) }}</td>
-                                        <td class="px-6 py-3 text-right whitespace-nowrap no-print">
-                                            <a href="{{ route('orders.receipt', $order) }}" target="_blank" class="text-amber-600 hover:underline">Lihat Resit</a>
-                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

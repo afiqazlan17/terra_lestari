@@ -1,25 +1,26 @@
-# Terra Lestari — Sajian Baginda
+# Terra Lestari — Nasi Berlauk Malam Subang
 
-Sistem dalaman untuk Terra Lestari, bermula dengan projek pertama **Sajian
-Baginda** (F&B, masakan Kelantan). Dibina Laravel + MySQL, sedia untuk deploy
-ke shared hosting cPanel (Exabytes).
+Sistem dalaman untuk Terra Lestari (dulu Sajian Baginda). Dibina Laravel +
+MySQL, sedia untuk deploy ke shared hosting cPanel (Exabytes).
 
 ## Ciri-ciri
 
-- **POS** — cashier key-in order, checkout, cetak/papar resit (thermal-printer
-  friendly layout).
-- **Belian barang** — Ben (owner) rekod belian barang basah harian + upload
-  gambar resit.
-- **Buka/Tutup Hari** — tandakan mula & akhir hari niaga dengan modal awal &
-  cash akhir.
-- **Dashboard** — jualan harian/mingguan, untung kasar, trend 7 hari.
-- **Role-based access** — owner (Ben) full access semua modul; cashier hanya
-  akses POS.
+- **Duit Masuk** — staff isi dua jumlah setakat ini (duit laci dan QR), bila-bila
+  masa atau masa tutup. Tiada key-in order.
+- **Laporan** — jualan mingguan/bulanan, duit keluar dan baki. Hari yang
+  terlepas ditanda "Belum diisi".
+- **Belian & Perbelanjaan** — rekod atau snap resit.
+- **Akaun** — untung rugi dan cash book.
+- **Role-based access** — owner/manager akses semua; cashier hanya Duit Masuk.
+
+Order dan Tutup Hari dari sistem POS lama kekal sebagai arkib. `SalesLedger`
+ialah satu-satunya sumber angka jualan: `daily_sales` dahulu, order POS untuk
+tarikh yang tiada `daily_sales`.
 
 ## Struktur data
 
-`Company` (Terra Lestari) → `Project` (Sajian Baginda, dan projek lain akan
-datang) → `Category` / `Product` / `Order` / `Purchase` / `DailySession`.
+`Company` (Terra Lestari) → `Project` → `DailySale` / `Purchase`, serta arkib
+`Order` / `DailySession`.
 Struktur ni sedia untuk tambah projek/outlet lain di bawah Terra Lestari pada
 masa hadapan.
 

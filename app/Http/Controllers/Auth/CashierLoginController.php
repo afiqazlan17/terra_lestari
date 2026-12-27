@@ -60,7 +60,7 @@ class CashierLoginController extends Controller
         $request->session()->regenerate();
 
         // See AuthenticatedSessionController for why intended() is avoided.
-        $home = $user->canManageOperations() ? route('dashboard', absolute: false) : route('pos.index', absolute: false);
+        $home = route('dashboard', absolute: false);
 
         return redirect($home);
     }

@@ -213,7 +213,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="{{ route('dashboard') }}">Kembali</a>
+        <a href="{{ route('daily-session.reports.index') }}">Kembali</a>
         <button type="button" class="primary" onclick="window.print()">Print / Simpan PDF</button>
         <button type="button" class="whatsapp" id="whatsappShareBtn" onclick="sbShareReportToWhatsapp(this)">WhatsApp</button>
     </div>

@@ -13,7 +13,7 @@
             document.addEventListener('gesturechange', (e) => e.preventDefault());
         </script>
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('shop.name') }}</title>
 
         @include('partials.pwa-head')
 
@@ -28,7 +28,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
                 <a href="/">
-                    <img src="{{ asset('images/logo.png') }}" alt="Sajian Baginda" style="width: 220px; max-width: 80vw; height: auto; mix-blend-mode: multiply;">
+                    <span class="text-3xl font-bold text-brand">{{ config('shop.name') }}</span>
                 </a>
             </div>
 
