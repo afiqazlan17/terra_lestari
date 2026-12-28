@@ -1,21 +1,29 @@
+@php
+    $hour = now()->hour;
+    $greeting = match (true) {
+        $hour < 12 => 'Selamat pagi',
+        $hour < 15 => 'Selamat tengah hari',
+        $hour < 19 => 'Selamat petang',
+        default => 'Selamat malam',
+    };
+@endphp
 <x-guest-layout>
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <h1 class="text-center text-xl font-bold text-gray-900">Siapa ni?</h1>
-    <p class="mt-1 text-center text-gray-600">Pilih nama, lepas tu masukkan PIN.</p>
+    <h1 class="text-center text-2xl font-extrabold tracking-tight text-gray-900">{{ $greeting }}</h1>
+    <p class="mt-1 text-center text-lg text-gray-700">Tekan nama awak.</p>
 
-    <ul class="mt-6 space-y-3">
+    <ul class="mt-6 grid grid-cols-2 gap-3">
         @forelse ($users as $user)
             <li>
                 <a href="{{ route('login.pin', $user) }}"
-                    class="flex items-center gap-4 rounded-2xl border-2 border-gray-200 px-4 py-3 transition hover:border-brand hover:bg-cream active:scale-[0.99]">
-                    <span class="night flex h-12 w-12 flex-none items-center justify-center rounded-full text-xl font-bold text-gold" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                    <span class="flex-1 text-lg font-semibold text-gray-900">{{ $user->name }}</span>
-                    <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>
+                    class="flex flex-col items-center gap-3 rounded-3xl border-2 border-gray-200 px-3 py-5 transition hover:border-brand hover:bg-cream active:scale-[0.98]">
+                    <span class="night flex h-16 w-16 items-center justify-center rounded-full text-3xl font-extrabold text-gold shadow-md shadow-brand/30" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <span class="text-xl font-bold text-gray-900">{{ $user->name }}</span>
                 </a>
             </li>
         @empty
-            <li class="text-center text-gray-600">Tiada akaun aktif.</li>
+            <li class="col-span-2 text-center text-gray-700">Tiada akaun aktif.</li>
         @endforelse
     </ul>
 </x-guest-layout>

@@ -12,12 +12,12 @@
             <nav class="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-gray-200" aria-label="Tempoh">
                 @foreach (['week' => 'Minggu', 'month' => 'Bulan'] as $key => $label)
                     <a href="{{ route('daily-sales.report', ['view' => $key]) }}" @if ($view === $key) aria-current="page" @endif
-                        class="rounded-full px-5 py-2 font-semibold {{ $view === $key ? 'bg-brand text-white shadow' : 'text-gray-700 hover:text-gray-900' }}">{{ $label }}</a>
+                        class="inline-flex min-h-[2.75rem] items-center rounded-full px-5 font-semibold {{ $view === $key ? 'bg-brand text-white shadow' : 'text-gray-700 hover:text-gray-900' }}">{{ $label }}</a>
                 @endforeach
             </nav>
         </div>
 
-        <section class="night relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-brand/25">
+        <section class="night night-stars relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-brand/25">
             <svg class="pointer-events-none absolute -top-5 -right-5 h-32 w-32 text-gold/20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 
             <div class="relative">
@@ -61,16 +61,16 @@
             <ul class="mt-3 space-y-1.5">
                 @foreach ($days as $day)
                     @php $isBest = $best && $day['date']->isSameDay($best); @endphp
-                    <li class="grid grid-cols-[4.25rem_1fr_5.5rem] items-center gap-3 min-h-[2.5rem]">
+                    <li class="grid grid-cols-[4.25rem_1fr_5.5rem] items-center gap-3 min-h-[2.75rem]">
                         <span class="{{ $isBest ? 'font-bold text-gray-900' : 'text-gray-700' }}">{{ $day['date']->translatedFormat($view === 'month' ? 'j D' : 'D j') }}</span>
                         @if ($day['total'] !== null)
                             <span class="h-4 overflow-hidden rounded-full bg-cream">
-                                <span class="block h-full rounded-full {{ $isBest ? 'bg-gradient-to-r from-amber-500 to-gold' : 'bg-gradient-to-r from-brand to-[#c4553c]' }} {{ $day['state'] === 'running' && ! $isBest ? 'opacity-60' : '' }}"
+                                <span class="bar-grow block h-full rounded-full {{ $isBest ? 'bg-gradient-to-r from-amber-500 to-gold' : 'bg-gradient-to-r from-brand to-[#c4553c]' }} {{ $day['state'] === 'running' && ! $isBest ? 'opacity-60' : '' }}"
                                     style="width: {{ max(round($day['total'] / $max * 100, 1), 2) }}%"></span>
                             </span>
                             @if ($day['hasSlip'])
                                 <a href="{{ route('daily-sales.slip', $day['date']->toDateString()) }}" aria-label="Laporan {{ $day['date']->translatedFormat('l, j M') }}"
-                                    class="text-right tabular-nums underline decoration-gray-300 underline-offset-4 hover:decoration-brand {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</a>
+                                    class="flex min-h-[2.75rem] items-center justify-end tabular-nums underline decoration-gray-400 underline-offset-4 hover:decoration-brand {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</a>
                             @else
                                 <span class="text-right tabular-nums {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</span>
                             @endif
@@ -78,7 +78,7 @@
                             <span class="{{ $day['state'] === 'missing' ? 'font-semibold text-red-700' : 'text-gray-500' }}">{{ ['holiday' => 'Cuti', 'missing' => 'Belum diisi', 'today' => 'Hari ini, belum diisi', 'none' => 'Tiada rekod'][$day['state']] ?? '' }}</span>
                             <span class="text-right">
                                 @if (in_array($day['state'], ['missing', 'today']))
-                                    <a href="{{ route('daily-sales.edit', $day['date']->toDateString()) }}" class="inline-block rounded-lg bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark">Isi</a>
+                                    <a href="{{ route('daily-sales.edit', $day['date']->toDateString()) }}" class="inline-flex min-h-[2.75rem] items-center rounded-full bg-brand px-5 font-bold text-white hover:bg-brand-dark">Isi</a>
                                 @endif
                             </span>
                         @endif
@@ -93,10 +93,16 @@
 
         <section class="rounded-3xl bg-white p-6 shadow-sm">
             <h2 class="font-semibold text-gray-900">Duit keluar</h2>
-            <dl class="mt-2 divide-y divide-gray-100 tabular-nums">
-                <div class="flex justify-between gap-3 py-3"><dt><a class="font-medium text-brand underline" href="{{ route('purchases.index') }}">Beli barang</a></dt><dd class="font-medium">RM {{ number_format($goods, 2) }}</dd></div>
-                <div class="flex justify-between gap-3 py-3"><dt><a class="font-medium text-brand underline" href="{{ route('expenses.index') }}">Belanja lain</a></dt><dd class="font-medium">RM {{ number_format($expenses, 2) }}</dd></div>
-            </dl>
+            <ul class="mt-2 divide-y divide-gray-100 tabular-nums">
+                @foreach ([['purchases.index', 'Beli barang', $goods], ['expenses.index', 'Belanja lain', $expenses]] as [$routeName, $label, $amount])
+                    <li>
+                        <a href="{{ route($routeName) }}" class="flex min-h-[3.25rem] items-center justify-between gap-3">
+                            <span class="font-semibold text-brand underline">{{ $label }}</span>
+                            <span class="font-medium text-gray-900">RM {{ number_format($amount, 2) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
             <div class="mt-2 flex items-center justify-between gap-3 rounded-2xl px-5 py-4 tabular-nums {{ $balance < 0 ? 'bg-red-50 text-red-800' : 'bg-emerald-50 text-emerald-900' }}">
                 <span class="font-medium">Baki</span>
                 <span class="text-2xl font-extrabold">{{ $balance < 0 ? '−' : '' }}RM {{ number_format(abs($balance), 2) }}</span>
@@ -108,11 +114,11 @@
         </section>
 
         <p class="text-gray-600">
-            <a class="font-medium text-brand underline" href="{{ route('reports.performance', $range) }}" target="_blank">Laporan penuh untuk cetak</a>
+            <a class="inline-flex min-h-[2.75rem] items-center font-semibold text-brand underline" href="{{ route('reports.performance', $range) }}" target="_blank">Laporan penuh untuk cetak</a>
             @if ($hasArchive)
                 <span class="mt-2 block">Arkib sistem lama:
-                    <a class="font-medium text-brand underline" href="{{ route('finance.sales', $range) }}">Jualan POS</a>,
-                    <a class="font-medium text-brand underline" href="{{ route('daily-session.reports.index') }}">Tutup Hari</a>
+                    <a class="inline-flex min-h-[2.75rem] items-center font-semibold text-brand underline" href="{{ route('finance.sales', $range) }}">Jualan POS</a>,
+                    <a class="inline-flex min-h-[2.75rem] items-center font-semibold text-brand underline" href="{{ route('daily-session.reports.index') }}">Tutup Hari</a>
                 </span>
             @endif
         </p>

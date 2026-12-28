@@ -18,7 +18,7 @@
     <div class="max-w-xl mx-auto px-4 sm:px-6 py-6 space-y-5">
         <p class="text-gray-600">{{ $greeting }}, <span class="font-semibold text-gray-900">{{ auth()->user()->name }}</span></p>
 
-        <section class="night relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-brand/25">
+        <section class="night night-stars relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-brand/25">
             <svg class="pointer-events-none absolute -top-5 -right-5 h-32 w-32 text-gold/25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 
             <div class="relative">
@@ -38,6 +38,21 @@
                         <span class="h-2 w-2 rounded-full {{ $sale->isClosed() ? 'bg-emerald-300' : 'bg-gold' }}" aria-hidden="true"></span>
                         {{ $sale->isClosed() ? 'Ditutup' : 'Dikemas kini' }} {{ $sale->updated_at->format('g:i A') }}{{ $sale->updatedBy ? ' oleh '.$sale->updatedBy->name : '' }}
                     </p>
+                    @if ($yesterday && ! $yesterday->isHoliday() && $yesterday->total() > 0)
+                        @php $share = min($sale->total() / $yesterday->total() * 100, 100); $ahead = $sale->total() - $yesterday->total(); @endphp
+                        <div class="mt-5">
+                            <div class="h-2.5 overflow-hidden rounded-full bg-white/15" role="img" aria-label="{{ round($share) }} peratus daripada jualan semalam">
+                                <span class="bar-grow block h-full rounded-full bg-gold" style="width: {{ max(round($share, 1), 2) }}%"></span>
+                            </div>
+                            <p class="mt-2 text-white/90 tabular-nums">
+                                @if ($ahead >= 0)
+                                    <span class="font-semibold text-gold">Lepas semalam.</span> Lebih RM {{ number_format($ahead, 2) }}.
+                                @else
+                                    Semalam RM {{ number_format($yesterday->total(), 2) }}. Lagi RM {{ number_format(-$ahead, 2) }} nak sama.
+                                @endif
+                            </p>
+                        </div>
+                    @endif
                     <dl class="mt-5 grid grid-cols-2 gap-3">
                         <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
                             <dt class="flex items-center gap-2 text-white/80">
@@ -56,21 +71,21 @@
                     </dl>
                 @else
                     <p class="mt-4 text-5xl font-extrabold tracking-tight">Belum diisi</p>
-                    <p class="mt-2 text-white/80">Kira duit laci dan QR, lepas tu isi dua nombor tu.</p>
+                    <p class="mt-2 text-lg text-white/90">Bila dah kira duit laci dan QR, tekan butang di bawah. Ada 3 langkah je.</p>
                 @endif
 
                 @if ($sale?->isClosed() && ! auth()->user()->canManageOperations())
                     <p class="mt-6 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">Hari ini dah ditutup. Kalau ada silap, minta owner atau manager betulkan.</p>
                 @else
                     <a href="{{ route('daily-sales.edit', $date->toDateString()) }}"
-                        class="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-4 text-lg font-bold text-brand-deep shadow-lg shadow-black/20 transition hover:brightness-105 active:scale-[0.99]">
+                        class="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-5 text-xl font-extrabold text-brand-deep shadow-lg shadow-black/25 transition hover:brightness-105 active:scale-[0.99]">
                         {{ $sale?->isClosed() ? 'Betulkan' : ($sale && ! $sale->isHoliday() ? 'Kemas kini duit masuk' : 'Isi duit masuk') }}
                         <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
                     </a>
                     @unless ($sale)
                         <form method="POST" action="{{ route('daily-sales.holiday', $date->toDateString()) }}" class="mt-2 text-center">
                             @csrf
-                            <button class="py-2 text-white/85 underline">Hari ini cuti</button>
+                            <button class="min-h-[2.75rem] px-4 text-white underline">Hari ini kedai cuti</button>
                         </form>
                     @endunless
                 @endif
@@ -93,14 +108,14 @@
                 </h2>
                 <ul class="mt-2 divide-y divide-gray-100">
                     @foreach ($missing as $day)
-                        <li class="flex items-center justify-between gap-3 py-2">
+                        <li class="flex items-center justify-between gap-3 py-2.5">
                             <span class="text-gray-900">{{ $day->translatedFormat('l, d M') }}</span>
                             <span class="flex items-center gap-2">
                                 <form method="POST" action="{{ route('daily-sales.holiday', $day->toDateString()) }}">
                                     @csrf
-                                    <button class="rounded-lg px-3 py-2 text-gray-700 underline">Cuti</button>
+                                    <button class="min-h-[2.75rem] rounded-full border-2 border-gray-300 px-4 font-semibold text-gray-900 hover:bg-cream">Cuti</button>
                                 </form>
-                                <a href="{{ route('daily-sales.edit', $day->toDateString()) }}" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">Isi</a>
+                                <a href="{{ route('daily-sales.edit', $day->toDateString()) }}" class="inline-flex min-h-[2.75rem] items-center rounded-full bg-brand px-5 font-bold text-white hover:bg-brand-dark">Isi</a>
                             </span>
                         </li>
                     @endforeach

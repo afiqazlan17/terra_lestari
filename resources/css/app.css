@@ -18,3 +18,105 @@
         radial-gradient(90% 70% at 100% 0%, rgba(245, 196, 99, 0.22), transparent 60%),
         linear-gradient(150deg, #8d2c1e 0%, #6d2117 45%, #360c07 100%);
 }
+
+/* Phones are the main device and the users aren't confident with small type. */
+@media (max-width: 1023px) {
+    html {
+        font-size: 106.25%;
+    }
+}
+
+/* One visible focus style everywhere, including where utilities strip the outline. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #79261b !important;
+    outline-offset: 2px;
+}
+
+.night a:focus-visible,
+.night button:focus-visible {
+    outline-color: #f5c463 !important;
+}
+
+/* A second, slowly twinkling star layer for hero cards. */
+.night-stars::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(2px 2px at 20% 14%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 70% 30%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 88% 70%, rgba(245, 196, 99, 0.9) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 36% 84%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 54% 56%, rgba(245, 196, 99, 0.8) 50%, transparent 51%);
+    animation: twinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+.bar-grow {
+    transform-origin: left;
+    animation: bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bar-grow {
+    from { transform: scaleX(0); }
+}
+
+.pop-in {
+    animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes pop-in {
+    from { transform: scale(0.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .night-stars::before,
+    .bar-grow,
+    .pop-in {
+        animation: none;
+    }
+}
+
+/* Torn-paper bottom edge for report slips. */
+.receipt-edge {
+    height: 0.75rem;
+    background: radial-gradient(circle at 50% 100%, #f7f1ea 0.42rem, transparent 0.46rem) 0 0 / 1.3rem 0.75rem repeat-x #fff;
+}
+
+/* Bottom sheet and confirmation dialogs. */
+dialog.sheet {
+    width: 100%;
+    max-width: 32rem;
+    max-height: 85vh;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+dialog.confirm {
+    width: calc(100% - 2rem);
+    max-width: 24rem;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 1.75rem;
+}
+
+dialog.sheet::backdrop,
+dialog.confirm::backdrop {
+    background: rgba(30, 8, 5, 0.6);
+}
+
+.bottom-bar {
+    padding-bottom: env(safe-area-inset-bottom);
+}

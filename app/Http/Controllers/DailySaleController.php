@@ -29,6 +29,7 @@ class DailySaleController extends Controller
         return view('daily-sales.home', [
             'date' => $today,
             'sale' => $this->saleOn($project, $today)?->load(['updates.user', 'updatedBy']),
+            'yesterday' => $this->saleOn($project, $today->copy()->subDay()),
             'missing' => $this->missingDates($project, $today->copy()->subDays(self::STAFF_EDIT_DAYS), $today->copy()->subDay()),
         ]);
     }

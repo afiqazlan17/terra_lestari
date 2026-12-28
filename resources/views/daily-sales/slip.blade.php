@@ -1,22 +1,23 @@
 @php $rm = fn ($amount) => 'RM '.number_format((float) $amount, 2); @endphp
 <x-app-layout>
     <div class="max-w-md mx-auto px-4 sm:px-6 py-6">
-        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1 py-2 font-medium text-brand print:hidden">
+        <a href="{{ route('dashboard') }}" class="inline-flex min-h-[2.75rem] items-center gap-1 font-semibold text-brand print:hidden">
             <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>
             Kembali
         </a>
 
-        <article class="mt-2 overflow-hidden rounded-3xl bg-white shadow-lg shadow-brand/10">
+        <article class="mt-2 overflow-hidden rounded-t-3xl shadow-lg shadow-brand/10">
             <header class="night px-6 py-5 text-white">
                 <p class="text-white/80">{{ config('shop.name') }}</p>
-                <h1 class="mt-1 flex items-center gap-3 text-3xl font-extrabold tracking-tight">
+                <h1 class="mt-1 flex flex-wrap items-center gap-3 text-3xl font-extrabold tracking-tight">
                     Laporan {{ $type }}
+                    <span class="sr-only">,</span>
                     <span class="rounded-full px-3 py-1 text-sm font-semibold tracking-normal {{ $type === 'Z' ? 'bg-emerald-400/20 text-emerald-100' : 'bg-white/15 text-white' }}">{{ $type === 'Z' ? 'Hari ditutup' : 'Setakat ini' }}</span>
                 </h1>
                 <p class="mt-1 text-white/90">{{ $sale->business_date->translatedFormat('l, d F Y') }}</p>
             </header>
 
-            <div class="p-6 tabular-nums">
+            <div class="bg-white p-6 tabular-nums">
                 <dl class="space-y-3">
                     <div class="flex justify-between gap-3"><dt class="text-gray-600">Jualan tunai</dt><dd class="font-semibold">{{ $rm($sale->cash_sales) }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-600">Jualan QR</dt><dd class="font-semibold">{{ $rm($sale->qr_sales) }}</dd></div>
@@ -40,6 +41,7 @@
                     @endif
                 </p>
             </div>
+            <div class="receipt-edge" aria-hidden="true"></div>
         </article>
 
         <div class="mt-5 space-y-3 print:hidden">

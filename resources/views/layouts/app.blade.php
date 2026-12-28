@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ms">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -38,18 +38,22 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="{{ request()->routeIs('daily-sales.edit') ? '' : 'pb-28 lg:pb-0' }}">
                 @if (session('success'))
-                    <div class="max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8">
-                        <div class="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
-                            {{ session('success') }}
+                    <div class="mx-auto mt-4 max-w-xl px-4 sm:px-6" role="status">
+                        <div class="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-emerald-200">
+                            <span class="pop-in flex h-9 w-9 flex-none items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
+                            </span>
+                            <p class="font-medium text-gray-900">{{ session('success') }}</p>
                         </div>
                     </div>
                 @endif
                 @if (session('error'))
-                    <div class="max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8">
-                        <div class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
-                            {{ session('error') }}
+                    <div class="mx-auto mt-4 max-w-xl px-4 sm:px-6" role="alert">
+                        <div class="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-red-300">
+                            <span class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-red-600 text-lg font-bold text-white" aria-hidden="true">!</span>
+                            <p class="font-medium text-gray-900">{{ session('error') }}</p>
                         </div>
                     </div>
                 @endif
