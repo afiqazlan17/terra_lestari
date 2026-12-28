@@ -12,7 +12,9 @@ export default {
     theme: {
         extend: {
             colors: {
-                brand: { DEFAULT: '#79261b', dark: '#5f1d14' },
+                brand: { DEFAULT: '#79261b', dark: '#5f1d14', deep: '#360c07' },
+                gold: '#f5c463',
+                cream: '#f7f1ea',
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],

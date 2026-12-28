@@ -11,8 +11,8 @@
 
             <div class="flex justify-center gap-2.5 mb-8">
                 <template x-for="i in 6" :key="i">
-                    <div class="w-4 h-4 rounded-full border-2 border-amber-500"
-                        :class="pin.length >= i ? 'bg-amber-500' : 'bg-transparent'"></div>
+                    <div class="w-4 h-4 rounded-full border-2 border-brand"
+                        :class="pin.length >= i ? 'bg-brand' : 'bg-transparent'"></div>
                 </template>
             </div>
 
@@ -38,7 +38,7 @@
             </div>
 
             <button type="button" @click="submit()" x-show="pin.length >= 4"
-                class="mt-6 w-full max-w-xs mx-auto block bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 rounded-lg transition">
+                class="mt-6 w-full max-w-xs mx-auto block bg-brand hover:bg-brand-dark text-white font-semibold py-3 rounded-lg transition">
                 Log Masuk
             </button>
         </form>

@@ -67,7 +67,7 @@ class DailySaleTest extends TestCase
         $this->assertSame('250.00', $sale->cash_sales);
         $this->assertSame(486.0, $sale->total());
         $this->assertSame(DailySale::STATUS_OPEN, $sale->status);
-        $this->actingAs($this->cashier)->get('/dashboard')->assertOk()->assertSee('RM 486.00');
+        $this->actingAs($this->cashier)->get('/dashboard')->assertOk()->assertSeeText('RM 486.00');
     }
 
     public function test_a_later_update_replaces_the_total_and_keeps_history(): void
@@ -99,7 +99,7 @@ class DailySaleTest extends TestCase
         $this->fill($this->cashier, '2026-12-27');
         Carbon::setTestNow('2026-12-28 02:30:00');
 
-        $this->get('/dashboard')->assertSee('RM 486.00');
+        $this->get('/dashboard')->assertSeeText('RM 486.00');
         $this->fill($this->cashier, '2026-12-28')->assertSessionHas('error');
         $this->fill($this->cashier, '2026-12-27', ['drawer_cash' => '330', 'close' => '1'])->assertSessionHasNoErrors();
 
@@ -139,7 +139,7 @@ class DailySaleTest extends TestCase
         $this->post(route('daily-sales.holiday', '2026-12-25'))->assertSessionHas('success');
         $this->get('/dashboard')->assertSee('1 hari belum diisi');
 
-        $this->actingAs($this->owner)->get('/laporan')->assertOk()->assertSee('Cuti')->assertSee('RM 972.00');
+        $this->actingAs($this->owner)->get('/laporan')->assertOk()->assertSee('Cuti')->assertSeeText('RM 972.00');
         $this->post(route('daily-sales.holiday', '2026-12-24'))->assertSessionHas('error');
     }
 
@@ -165,7 +165,7 @@ class DailySaleTest extends TestCase
         $this->get('/finance'.$range)->assertOk()->assertSee('RM 586.00')->assertSee('RM 500.00');
         $this->get('/finance/cashbook'.$range)->assertOk()->assertSee('RM 586.00');
         $this->get('/finance/laporan'.$range)->assertOk()->assertSee('RM 586.00');
-        $this->get('/laporan?view=month')->assertOk()->assertSee('RM 586.00')->assertSee('RM 500.00');
+        $this->get('/laporan?view=month')->assertOk()->assertSeeText('RM 586.00')->assertSee('RM 500.00');
     }
 
     public function test_every_remaining_page_opens_and_pos_is_gone(): void

@@ -5,3 +5,16 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Night-sky surface for hero cards, the nav bar and the login screen:
+   maroon gradient, a warm glow in the top-right corner and a few faint stars. */
+.night {
+    background:
+        radial-gradient(1.5px 1.5px at 12% 24%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+        radial-gradient(1px 1px at 30% 72%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 58% 12%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+        radial-gradient(1px 1px at 76% 62%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+        radial-gradient(1px 1px at 44% 44%, rgba(255, 255, 255, 0.25) 50%, transparent 51%),
+        radial-gradient(90% 70% at 100% 0%, rgba(245, 196, 99, 0.22), transparent 60%),
+        linear-gradient(150deg, #8d2c1e 0%, #6d2117 45%, #360c07 100%);
+}

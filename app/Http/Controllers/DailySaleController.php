@@ -175,7 +175,7 @@ class DailySaleController extends Controller
             ->map->toDateString()->flip();
 
         $days = collect();
-        $last = $view === 'month' ? $to->copy()->min($today) : $to;
+        $last = $to->copy()->min($today);
         for ($d = $from->copy(); $d->lte($last); $d->addDay()) {
             $key = $d->toDateString();
             $days->push([

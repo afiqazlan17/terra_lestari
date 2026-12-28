@@ -25,14 +25,14 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <span class="text-3xl font-bold text-brand">{{ config('shop.name') }}</span>
-                </a>
-            </div>
+        <div class="night min-h-screen flex flex-col sm:justify-center items-center px-4 pt-10 sm:pt-0">
+            <a href="/" class="flex flex-col items-center text-center">
+                <svg class="h-10 w-10 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <span class="mt-3 text-3xl font-extrabold tracking-tight text-white">{{ config('shop.name') }}</span>
+                <span class="mt-1 text-white/70">Duit masuk dan akaun harian</span>
+            </a>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            <div class="w-full sm:max-w-md mt-8 px-6 py-6 bg-white shadow-2xl shadow-black/30 overflow-hidden rounded-2xl">
                 {{ $slot }}
             </div>
         </div>

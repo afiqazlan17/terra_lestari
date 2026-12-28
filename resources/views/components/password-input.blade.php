@@ -4,7 +4,7 @@
     <input
         :type="show ? 'text' : 'password'"
         @disabled($disabled)
-        {{ $attributes->except('class')->merge(['class' => 'w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm pr-10']) }}
+        {{ $attributes->except('class')->merge(['class' => 'w-full border-gray-300 focus:border-brand focus:ring-brand rounded-md shadow-sm pr-10']) }}
     >
     <button type="button" @click="show = ! show" tabindex="-1"
         class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
