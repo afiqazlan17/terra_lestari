@@ -209,10 +209,10 @@ sebenar:
 
 ## Setup emel automatik (ringkasan jualan harian)
 
-Sistem hantar emel ringkasan jualan (Jualan, Belian, Untung Kasar, Bilangan
-Order) ke semua akaun full access (owner + superuser) secara automatik bila
-hari ditutup ("Tutup Hari"), dengan fallback cron jam 6:00 petang kalau
-staff terlupa tutup hari.
+Sistem hantar emel ringkasan (Jualan, Tunai, QR, Belian, Baki) ke semua akaun
+full access (owner + superuser) bila staff tekan "Simpan dan tutup hari".
+Tiada lagi emel fallback jam 6:00 petang: hari yang tak diisi ditanda "Belum
+diisi" di skrin utama dan Laporan.
 
 ### 1. Cipta akaun emel penghantar di cPanel
 
@@ -236,7 +236,7 @@ MAIL_FROM_NAME="Sajian Baginda"
 Accounts** → **Connect Devices** untuk akaun tu, biasanya sama dengan
 domain hosting.)
 
-### 3. Cron job berulang untuk fallback (BEZA dengan cron "one-off" di atas)
+### 3. Cron job berulang untuk scheduler (BEZA dengan cron "one-off" di atas)
 
 Laravel scheduler perlukan satu cron yang jalan **setiap minit, kekal
 selama-lamanya** (bukan dipadam lepas siap macam cron migration/update
@@ -246,11 +246,10 @@ kod). Dalam cPanel → **Cron Jobs**, tambah:
 * * * * * cd /home/kretivco/repositories/terra_lestari && /usr/local/bin/ea-php84 artisan schedule:run >> /dev/null 2>&1
 ```
 
-Cron ni akan check setiap minit sama ada dah sampai masa 6:00 petang untuk
-hantar laporan fallback (untuk sesi yang tak ditutup manual). Ia tak buat
-apa-apa pada minit-minit lain, jadi selamat untuk kekal berjalan.
+Cron ni diperlukan untuk backup resit ke Google Drive setiap malam. Ia tak
+buat apa-apa pada minit-minit lain, jadi selamat untuk kekal berjalan.
 
 ### 4. Test
 
-Buka Dashboard → "Tutup Hari" → emel patut sampai ke ben@sajianbaginda.com,
-afiq@kretiv.co, dan amirul@kretiv.co dalam beberapa saat.
+Isi duit masuk → "Simpan dan tutup hari" → emel patut sampai ke semua akaun
+full access dalam beberapa saat.
