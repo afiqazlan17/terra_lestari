@@ -68,7 +68,12 @@
                                 <span class="block h-full rounded-full {{ $isBest ? 'bg-gradient-to-r from-amber-500 to-gold' : 'bg-gradient-to-r from-brand to-[#c4553c]' }} {{ $day['state'] === 'running' && ! $isBest ? 'opacity-60' : '' }}"
                                     style="width: {{ max(round($day['total'] / $max * 100, 1), 2) }}%"></span>
                             </span>
-                            <span class="text-right tabular-nums {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</span>
+                            @if ($day['hasSlip'])
+                                <a href="{{ route('daily-sales.slip', $day['date']->toDateString()) }}" aria-label="Laporan {{ $day['date']->translatedFormat('l, j M') }}"
+                                    class="text-right tabular-nums underline decoration-gray-300 underline-offset-4 hover:decoration-brand {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</a>
+                            @else
+                                <span class="text-right tabular-nums {{ $isBest ? 'font-bold text-gray-900' : 'font-medium' }}">{{ number_format($day['total'], 2) }}</span>
+                            @endif
                         @else
                             <span class="{{ $day['state'] === 'missing' ? 'font-semibold text-red-700' : 'text-gray-500' }}">{{ ['holiday' => 'Cuti', 'missing' => 'Belum diisi', 'today' => 'Hari ini, belum diisi', 'none' => 'Tiada rekod'][$day['state']] ?? '' }}</span>
                             <span class="text-right">
@@ -82,6 +87,7 @@
             </ul>
             @if ($best)
                 <p class="mt-4 flex items-center gap-2 text-sm text-gray-600"><span class="h-2.5 w-6 rounded-full bg-gradient-to-r from-amber-500 to-gold" aria-hidden="true"></span>Hari jualan tertinggi: {{ $best->translatedFormat('l, j M') }}</p>
+                <p class="mt-1 text-sm text-gray-600">Tekan jumlah mana-mana hari untuk buka Laporan Z hari tu.</p>
             @endif
         </section>
 

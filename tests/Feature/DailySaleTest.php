@@ -124,10 +124,26 @@ class DailySaleTest extends TestCase
     {
         Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP down'));
 
-        $this->fill($this->cashier, '2026-12-27', ['close' => '1'])->assertRedirect(route('dashboard'));
+        $this->fill($this->cashier, '2026-12-27', ['close' => '1'])->assertRedirect(route('daily-sales.slip', '2026-12-27'));
 
         $this->assertSame(486.0, DailySale::sole()->total());
         $this->assertNull(DailySale::sole()->report_sent_at);
+    }
+
+    public function test_slip_is_an_x_report_until_the_day_is_closed(): void
+    {
+        $this->get(route('daily-sales.slip', '2026-12-27'))->assertRedirect(route('login'));
+        $this->actingAs($this->cashier)->get(route('daily-sales.slip', '2026-12-27'))->assertRedirect(route('dashboard'));
+
+        $this->fill($this->cashier, '2026-12-27');
+        $this->get(route('daily-sales.slip', '2026-12-27'))->assertOk()->assertSee('Laporan X')->assertSee('RM 486.00');
+
+        $this->fill($this->cashier, '2026-12-27', ['close' => '1']);
+        $this->get(route('daily-sales.slip', '2026-12-27'))->assertOk()->assertSee('Laporan Z')->assertSee('wa.me', false);
+
+        $this->fill($this->owner, '2026-12-26');
+        $this->actingAs($this->cashier)->get(route('daily-sales.slip', '2026-12-26'))->assertForbidden();
+        $this->actingAs($this->owner)->get(route('daily-sales.slip', '2026-12-26'))->assertOk()->assertSee('Laporan Z');
     }
 
     public function test_missed_days_are_listed_until_filled_or_marked_holiday(): void
@@ -176,7 +192,9 @@ class DailySaleTest extends TestCase
         $admin = User::factory()->create(['role' => User::ROLE_SUPERUSER, 'is_active' => true]);
         $this->actingAs($admin);
 
-        foreach (['/dashboard', '/duit-masuk/2026-12-27', '/laporan', '/laporan?view=month&date=2026-09-01', '/finance', '/finance/cashbook', '/finance/sales?from=2026-09-01&to=2026-09-30', '/finance/laporan', '/daily-session-reports', "/daily-session/{$session->id}/report", "/daily-session/{$session->id}/edit", '/purchases', '/expenses', '/expenses/gaji', '/receipts/bulk', '/nbk', '/settings', '/staff', '/profile'] as $url) {
+        $this->fill($admin, '2026-12-27');
+
+        foreach (['/dashboard', '/duit-masuk/2026-12-27', '/duit-masuk/2026-12-27/laporan', '/laporan', '/laporan?view=month&date=2026-09-01', '/finance', '/finance/cashbook', '/finance/sales?from=2026-09-01&to=2026-09-30', '/finance/laporan', '/daily-session-reports', "/daily-session/{$session->id}/report", "/daily-session/{$session->id}/edit", '/purchases', '/expenses', '/expenses/gaji', '/receipts/bulk', '/nbk', '/settings', '/staff', '/profile'] as $url) {
             $this->get($url)->assertOk();
         }
 

@@ -7,6 +7,28 @@
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">Akaun owner</h3>
+                <p class="text-sm text-gray-600 mb-3">Akaun yang aktif keluar di skrin log masuk. Nyahaktif untuk sorok dan sekat log masuk.</p>
+                <ul class="divide-y divide-gray-100">
+                    @foreach ($admins as $admin)
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                            <span>
+                                <span class="font-medium text-gray-900">{{ $admin->name }}</span>
+                                <span class="block text-sm text-gray-600">{{ $admin->pin ? 'PIN dah diset' : 'Belum set PIN' }}{{ $admin->is_active ? '' : ', tak aktif' }}</span>
+                            </span>
+                            @if (! $admin->is(auth()->user()) && (! $admin->isSuperuser() || auth()->user()->isSuperuser()))
+                                <form method="POST" action="{{ route('staff.toggle', $admin) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{{ $admin->is_active ? 'Nyahaktif' : 'Aktifkan' }}</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Tambah Akaun Staff</h3>
                 <form method="POST" action="{{ route('staff.store') }}" x-data="{ role: '{{ old('role', 'cashier') }}' }" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                     @csrf
@@ -34,7 +56,7 @@
                         <x-password-input id="password" name="password" class="mt-1 block w-full" />
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-xs text-gray-400 -mt-2 mb-1" x-show="role === 'cashier'">PIN untuk log masuk di halaman "Log Masuk Cashier".</p>
+                        <p class="text-xs text-gray-400 -mt-2 mb-1" x-show="role === 'cashier'">PIN untuk log masuk.</p>
                         <x-input-error :messages="$errors->all()" class="mt-1" />
                         <x-primary-button type="submit">Tambah Staff</x-primary-button>
                     </div>

@@ -1,50 +1,21 @@
 <x-guest-layout>
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+    <h1 class="text-center text-xl font-bold text-gray-900">Siapa ni?</h1>
+    <p class="mt-1 text-center text-gray-600">Pilih nama, lepas tu masukkan PIN.</p>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-password-input id="password" class="block mt-1 w-full"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-brand shadow-sm focus:ring-brand" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+    <ul class="mt-6 space-y-3">
+        @forelse ($users as $user)
+            <li>
+                <a href="{{ route('login.pin', $user) }}"
+                    class="flex items-center gap-4 rounded-2xl border-2 border-gray-200 px-4 py-3 transition hover:border-brand hover:bg-cream active:scale-[0.99]">
+                    <span class="night flex h-12 w-12 flex-none items-center justify-center rounded-full text-xl font-bold text-gold" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <span class="flex-1 text-lg font-semibold text-gray-900">{{ $user->name }}</span>
+                    <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>
                 </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-
-    <div class="text-center mt-6">
-        <a href="{{ route('cashier-login') }}" class="text-sm text-gray-500 hover:underline">Log masuk guna PIN</a>
-    </div>
+            </li>
+        @empty
+            <li class="text-center text-gray-600">Tiada akaun aktif.</li>
+        @endforelse
+    </ul>
 </x-guest-layout>

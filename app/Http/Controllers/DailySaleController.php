@@ -116,9 +116,49 @@ class DailySaleController extends Controller
             $reports->sendFor($sale);
         }
 
+        if ($isToday && $request->boolean('close')) {
+            return redirect()->route('daily-sales.slip', $day->toDateString())->with('success', 'Hari ini ditutup. Ini Laporan Z.');
+        }
+
         $message = 'Disimpan. Jualan '.$day->translatedFormat('l, d M').': RM '.number_format($sale->total(), 2).'.';
 
         return redirect()->route('dashboard')->with('success', $message);
+    }
+
+    /**
+     * The day's figures as a slip to show or send: an X report while the day
+     * is still running, a Z report once it has been closed.
+     */
+    public function slip(Request $request, string $date): View|RedirectResponse
+    {
+        $project = $this->project($request);
+        $day = $this->parseDate($date);
+        $sale = $this->saleOn($project, $day)?->load('updatedBy');
+
+        abort_unless($request->user()->canManageOperations() || $day->isSameDay($project->businessDate()), 403);
+
+        if (! $sale || $sale->isHoliday()) {
+            return redirect()->route('dashboard')->with('error', 'Belum ada duit masuk diisi untuk '.$day->translatedFormat('l, d M').'.');
+        }
+
+        $type = $sale->isClosed() ? 'Z' : 'X';
+        $rm = fn ($amount) => 'RM '.number_format((float) $amount, 2);
+
+        return view('daily-sales.slip', [
+            'sale' => $sale,
+            'type' => $type,
+            'updateCount' => $sale->updates()->count(),
+            'shareText' => implode("\n", [
+                "*Laporan {$type}* ".config('shop.name'),
+                $day->translatedFormat('l, d M Y').($sale->isClosed() ? ' (ditutup ' : ' (setakat ').$sale->updated_at->format('g:i A').')',
+                '',
+                'Tunai: '.$rm($sale->cash_sales),
+                'QR: '.$rm($sale->qr_sales),
+                '*Jumlah jualan: '.$rm($sale->total()).'*',
+                '',
+                'Duit dalam laci: '.$rm($sale->drawer_cash).' (duit mula '.$rm($sale->opening_float).')',
+            ]),
+        ]);
     }
 
     public function holiday(Request $request, string $date): RedirectResponse
@@ -174,6 +214,8 @@ class DailySaleController extends Controller
         $missing = $this->missingDates($project, $from, $to->copy()->min($today->copy()->subDay()))
             ->map->toDateString()->flip();
 
+        $slips = $ledger->dailySales($project, $from, $to)->map(fn (DailySale $s) => $s->business_date->toDateString())->flip();
+
         $days = collect();
         $last = $to->copy()->min($today);
         for ($d = $from->copy(); $d->lte($last); $d->addDay()) {
@@ -181,6 +223,7 @@ class DailySaleController extends Controller
             $days->push([
                 'date' => $d->copy(),
                 'total' => $totals[$key]['total'] ?? null,
+                'hasSlip' => $slips->has($key),
                 'state' => match (true) {
                     $totals->has($key) => $d->isSameDay($today) ? 'running' : 'filled',
                     $holidays->has($key) => 'holiday',

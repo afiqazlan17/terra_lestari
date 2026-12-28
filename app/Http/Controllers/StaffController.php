@@ -23,6 +23,7 @@ class StaffController extends Controller
         return view('staff.index', [
             'project' => $project,
             'staff' => $staff,
+            'admins' => User::whereIn('role', [User::ROLE_OWNER, User::ROLE_SUPERUSER])->orderBy('name')->get(),
         ]);
     }
 
@@ -67,7 +68,15 @@ class StaffController extends Controller
 
     public function toggle(Request $request, User $staffMember): RedirectResponse
     {
-        abort_unless($staffMember->project_id === $request->user()->currentProject()?->id, 403);
+        // Owner-tier accounts aren't pinned to a project. They can be switched
+        // off too (it removes them from the login screen), but never your own
+        // account, and a superuser only by another superuser.
+        if ($staffMember->hasFullAccess()) {
+            abort_if($staffMember->is($request->user()), 422, 'Tak boleh nyahaktif akaun sendiri.');
+            abort_if($staffMember->isSuperuser() && ! $request->user()->isSuperuser(), 403);
+        } else {
+            abort_unless($staffMember->project_id === $request->user()->currentProject()?->id, 403);
+        }
 
         $staffMember->update(['is_active' => ! $staffMember->is_active]);
 

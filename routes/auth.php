@@ -1,29 +1,24 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\CashierLoginController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PinLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 // Public self-registration is disabled: staff accounts are created by the
 // owner (Ben) via the Staff management page (see routes/web.php).
 Route::middleware('guest')->group(function () {
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
-
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
-    Route::get('cashier-login', [CashierLoginController::class, 'create'])
-        ->name('cashier-login');
-
-    Route::post('cashier-login', [CashierLoginController::class, 'store'])
-        ->name('cashier-login.attempt');
+    Route::get('login', [PinLoginController::class, 'index'])->name('login');
+    Route::get('login/{user}', [PinLoginController::class, 'show'])->name('login.pin');
+    Route::post('login/{user}', [PinLoginController::class, 'store']);
+    Route::get('login/{user}/pin', [PinLoginController::class, 'editPin'])->name('login.pin.edit');
+    Route::post('login/{user}/pin', [PinLoginController::class, 'updatePin'])->name('login.pin.update');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

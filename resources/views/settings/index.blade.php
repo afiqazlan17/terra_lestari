@@ -22,7 +22,7 @@
                 <div class="bg-white shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">PIN Log Masuk</h3>
                     <p class="text-xs text-gray-400 mb-4">
-                        Set PIN 6-digit untuk log masuk pantas (halaman "Log masuk guna PIN"), tanpa perlu taip emel &amp; kata laluan setiap kali.
+                        Tukar PIN 6 angka yang awak guna untuk log masuk.
                         @if ($user->pin)
                             <span class="text-green-600 font-medium">PIN sudah ditetapkan.</span>
                         @else

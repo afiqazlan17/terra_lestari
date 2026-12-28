@@ -74,6 +74,14 @@
                         </form>
                     @endunless
                 @endif
+
+                @if ($sale && ! $sale->isHoliday())
+                    <a href="{{ route('daily-sales.slip', $date->toDateString()) }}"
+                        class="mt-3 flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10">
+                        <svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                        {{ $sale->isClosed() ? 'Laporan Z (tutup hari)' : 'Laporan X (setakat ini)' }}
+                    </a>
+                @endif
             </div>
         </section>
 

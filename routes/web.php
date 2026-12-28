@@ -40,6 +40,7 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::get('/dashboard', [DailySaleController::class, 'home'])->name('dashboard');
     Route::get('/duit-masuk/{date}', [DailySaleController::class, 'edit'])->name('daily-sales.edit');
     Route::put('/duit-masuk/{date}', [DailySaleController::class, 'update'])->name('daily-sales.update');
+    Route::get('/duit-masuk/{date}/laporan', [DailySaleController::class, 'slip'])->name('daily-sales.slip');
     Route::post('/duit-masuk/{date}/cuti', [DailySaleController::class, 'holiday'])->name('daily-sales.holiday');
 
     // Reports, purchases, accounts (owner + manager)
